@@ -1,6 +1,6 @@
 # drive-prd
 
-An orchestrator loop for Claude Code. Once a PRD and its tickets are on GitHub, Claude works through them under a WIP cap (one ticket building, at most three active in all, and tickets touching the same files run one after another): an implementer agent builds each ticket to a PR, three independent reviewers read it cold, Claude adjudicates their findings and gets the fixes made, and a fresh verifier posts a `VERDICT:` comment naming the PR's head sha. Claude merges on green CI plus a PASS verdict at the current head. Only blockers and shoulds that can be shown cause fixes; nits go to one follow-up issue. Tickets that need you are parked with a question, and the loop moves on to everything they don't block.
+An orchestrator loop for Claude Code. Once a PRD and its tickets are on GitHub, Claude works through them under a WIP cap (one ticket building, at most three active in all, and tickets touching the same files run one after another): an implementer agent builds each ticket to a PR, three independent reviewers read it cold, Claude adjudicates their findings and gets the fixes made, and a fresh verifier posts a `VERDICT:` comment naming the PR's head sha. Claude merges on green CI plus a PASS verdict at the current head. Only blockers and shoulds that can be shown cause fixes; nits go to one nit issue. Tickets that need you are parked with a question, and the loop moves on to everything they don't block.
 
 ## Invoking
 
