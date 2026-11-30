@@ -91,7 +91,7 @@ Route any finding you doubt through the `verifier` agent before ruling; its evid
 
 ### Fix
 
-Resume the same implementer with `SendMessage`, pointing at the verdict comment; it pushes fix commits to the PR branch. If it cannot be resumed, launch a fresh `implementer` pointed at the PR, the worktree, and the comment. Add to the brief:
+Launch a fresh `implementer` for each fix round, pointed at the ticket, the PRD, the PR, the worktree, and the comment whose verdicts it answers (the verdict table, or the head verdict after a FAIL); it pushes fix commits to the PR branch. A fresh agent answers the verdicts in an uncompacted context and without the builder's assumptions. Add to the brief:
 
 - The verdict table and every ruling you have made on this PRD (quote them, or link the comments) bind the fix. Change only what a **fix** verdict asks for.
 - For a fix to code, first write a test that fails without the fix, then fix, then run the full test suite and linters, not just the new test. IaC, CI and config fixes follow the Tests angle's proof rule instead.
@@ -111,7 +111,7 @@ After every push, a rebase included, `merge-gate` decides whether the last head 
 
 1. Watch CI with `gh pr checks <pr> --watch` as a background command; its exit wakes you.
 2. Red, caused by the ticket's code: a fix round (counts toward the budget), then **Verify**. Red for any other cause: `gh run rerun <run-id> --failed` once; red again is a HITL block.
-3. Green: if `origin/<default>` moved since the branch was cut, have the implementer rebase and push, then return to **Verify** and wait for CI again.
+3. Green: if `origin/<default>` moved since the branch was cut, have a fresh `implementer` rebase the PR branch onto it in the worktree and push (a conflict that needs judgement is a HITL block), then return to **Verify** and wait for CI again.
 4. Merge only when CI is green and the latest head verdict (a `VERDICT:` comment from a counted author) is not FAIL and names the current head sha in full (`gh pr view <pr> --json headRefOid`), or carries over (`merge-gate` reports `carried`). Merge with the repo's method and `--delete-branch`.
 5. Confirm the ticket closed; if the closing keyword missed, close it with a comment linking the PR.
 6. `git worktree remove ~/.claude/worktrees/<slug>`, delete the local branch, and comment on the PRD.
