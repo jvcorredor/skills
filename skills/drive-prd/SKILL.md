@@ -80,8 +80,8 @@ Each finding carries `path:line`, the claim, a concrete failure scenario, and a 
 
 Read every finding and give it one verdict:
 
-- **fix**: a blocker or should that can be shown, inside the ticket's scope. A nit never blocks, and a blocker or should that cannot be shown is downgraded to a nit: collect nits in ONE follow-up issue per PRD (append to it if it exists).
-- **follow-up**: real but outside it. Open an issue that states the failure it prevents, whether that can happen today, and the trigger for building it, with a `Found in:` line naming the PR and the PRD. Give it no `## Parent`: it is not a workstream ticket, and this loop does not build it. Label it `needs-triage`, and wire a blocking edge if it gates another ticket.
+- **fix**: a blocker or should that can be shown, inside the ticket's scope. A nit never blocks, and a blocker or should that cannot be shown is downgraded to a nit: collect nits in ONE nit issue per PRD (append to it if it exists).
+- **follow-up**: real but outside it. Open an issue that states the failure it prevents, whether that can happen today, and the trigger for building it, with a `Found in:` line naming the PR and the PRD. Give it no `## Parent`: it is not a workstream ticket, and this loop builds it only if the user later makes it one. Label it `needs-triage`, and wire a blocking edge if it gates another ticket.
 - **reject**: wrong, duplicated, or not worth the change; give a one-line reason. Reject a finding whose only fix is another guard arm or regression test, unless it names a costly failure the existing checks miss. A finding about a check is fixed in that check.
 - **decide**: needs a product or design decision. This is a HITL block.
 
