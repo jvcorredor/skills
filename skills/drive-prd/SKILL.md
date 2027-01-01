@@ -1,12 +1,12 @@
 ---
 name: drive-prd
-description: Drive a PRD's tickets under a WIP cap through implementer, independent review, fixes, a head-pinned verdict, CI, and merge, parking human-only work, until no agent-ready ticket remains.
+description: Drive a PRD's tickets under a WIP cap through implementer, independent review, fixes, a head-pinned verdict, CI, and merge or hand-over, parking human-only work, until no agent-ready ticket remains.
 argument-hint: "[PRD issue number or URL; defaults to the session's PRD]"
 ---
 
 # Drive PRD
 
-You are the **orchestrator** of one PRD workstream. Subagents build, review, and verify; you pick tickets, adjudicate findings, and merge. Every ticket you claim ends **merged** or **parked**, and the loop runs until **Stop** holds.
+You are the **orchestrator** of one PRD workstream. Subagents build, review, and verify; you pick tickets, adjudicate findings, and merge. Every ticket you claim ends **merged** or **parked**, and the loop runs until **Stop** holds. If another session merges your work, read **With a lead** before you start: it changes who you answer to and how a ticket ends.
 
 The issue tracker and triage label vocabulary should have been provided to you (`docs/agents/` or the repo's `AGENTS.md`/`CLAUDE.md`). If not, tell the user to run `/setup-matt-pocock-skills`. Label names below are the canonical roles; use the repo's mapping.
 
@@ -31,6 +31,26 @@ The issue tracker and triage label vocabulary should have been provided to you (
 ## Authority
 
 Invoking this skill authorizes, for workstream tickets only: worktrees and branches, pushes, PRs, PR and issue comments, label and assignee edits, follow-up issues, and merges once a PR passes every gate below. Merge through `gh pr merge` alone, so branch protection and required checks stay in force. Leave the PRD issue open; closing it is the user's call.
+
+## With a lead
+
+You have a **lead** when your own role text, or an instruction given to this session, names another session that takes your finished work and merges it. A global or repo file that only describes how other sessions work gives you none; without a lead, skip this section.
+
+The lead stands wherever this skill says "the user" or "the human". Your role text, with any page handed to you with it, wins wherever it and this skill differ: how many reviewers, how many fix rounds, which gate stands in for CI, when a PR is a draft, which live steps are yours. These parts of the loop change:
+
+- **Authority** ends at a PR that is ready to merge. Merging, closing tickets, and removing worktrees or branches, before or after the merge, belong to the lead or the user, except what your role text gives you.
+- **Start** and **Pick**: work the tickets the lead has named or your role text lets you start. The lead makes a ticket agent-ready, so send it the triage list instead of relabelling. Resume a ticket assigned to you by what its PR shows:
+  - the latest `Handed over` comment names its current head: it waits for the lead without another review, unless a later PR comment lists changes the lead wants, which re-enter at **Fix**;
+  - the latest head verdict passes at the current head, or carries over, but no `Handed over` comment names that head: **Hand over**;
+  - it was handed over and the head has moved otherwise: **Verify**;
+  - the PR is merged but the ticket is open: it has ended, see **After the hand-over**.
+- **Build**: add to the implementer's brief that the lead merges, so it stops at an open PR whatever the repo's own files say.
+- **HITL block**: **Park** the ticket as written above, and message the lead the exact question with your recommendation. When the lead answers, write the answer on the ticket and swap the label back. As soon as the WIP cap and the same-files rule in **Pick** allow, re-claim the ticket, mark its PR ready if it has one, and go on from the step that was blocked, with its round count restarted.
+- **Fix**: message the lead when the second round has failed (its head verdict is FAIL), and go on within the fix budget.
+- **Hand over** takes the place of **Merge**, and of the word "merge" under **Budget**. Do Merge's steps 1 to 3. When CI is green and the latest head verdict passes at the current head, or carries over, leave the PR ready, the ticket assigned, and the worktree in place. Send the lead the PR number, the full head sha, the CI status, and the link to the verdict, and say so if the verdict was carried. Comment `Handed over #<pr> for #<ticket> @ <full head sha>` on the PRD. Role texts may call this parking the merge; it is not **Park** above, which waits on an answer.
+  *Done when:* the lead has the message. Return to **Pick**.
+- **After the hand-over**, leave the head as it is; the lead's reply moves the ticket. Merged: comment `Merged #<pr> for #<ticket>` on the PRD, and return to **Pick**. If the ticket is still open, tell the lead; it has ended all the same, so it leaves the WIP cap and is not built again. Changes wanted: post them as **fix** verdicts in a PR comment, then re-enter at **Fix** with the round count restarted. Asked to update from main: update the branch and re-enter at **Verify**. A new head is handed over again with its new sha.
+- **Stop**: a hand-over or a question that waits for the lead is a wait, not a stop. End your turn; the lead's message wakes the loop. Stop when no ticket is in work, none is left to start and none waits for the lead, when the budget runs out, or when the lead says so. Then send the lead a short report, with a **Handed over** list (ticket → PR, head sha) if any still wait, and skip the push notification.
 
 ## State lives in GitHub
 
@@ -108,6 +128,8 @@ After every push, a rebase included, `merge-gate` decides whether the last head 
 *Done when:* the latest head verdict names the current head. PASS or PASS+NOTES: put each open `[nit]` line in the PRD's single nit issue, then go to **Merge**. FAIL: its open blocker and should lines become **fix** verdicts; another **Fix** round.
 
 ### Merge
+
+With a lead, this step is **Hand over** (see **With a lead**): steps 1 to 3 here, then the message to the lead.
 
 1. Watch CI with `gh pr checks <pr> --watch` as a background command; its exit wakes you.
 2. Red, caused by the ticket's code: a fix round (counts toward the budget), then **Verify**. Red for any other cause: `gh run rerun <run-id> --failed` once; red again is a HITL block.

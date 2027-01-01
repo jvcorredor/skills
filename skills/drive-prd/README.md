@@ -11,6 +11,10 @@ An orchestrator loop for Claude Code. Once a PRD and its tickets are on GitHub, 
 
 Claude names the PRD it picked in its kickoff message, so a wrong guess is easy to catch.
 
+## With a lead
+
+When the session's role text or instructions name another session that merges its work, Claude hands finished work over instead of merging it: the PR stays ready, and the lead gets its number, head sha, CI status and verdict. Questions, the triage list and the final report go to the lead too. Claude closes no ticket, removes no worktree or branch, and starts only the tickets it was given. A new session leaves a PR it has already handed over with the lead and does not review it again. The role text wins where it says otherwise. Without a lead, nothing changes.
+
 ## What it asks you
 
 - **Once, up front**: which tickets are agent-ready, if any are still `needs-triage` or unlabelled.
